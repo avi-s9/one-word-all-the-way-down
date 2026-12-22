@@ -1,4 +1,4 @@
-# How AI works, in one sentence
+# How AI writes, in one sentence
 
 Live at [avisharma.fyi/one-word](https://www.avisharma.fyi/one-word).
 

@@ -5,7 +5,7 @@ HEAD = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewp
 <meta name="author" content="Avi Sharma">
 <link rel="canonical" href="https://www.avisharma.fyi/one-word">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How AI works, in one sentence">
+<meta property="og:title" content="How AI writes, in one sentence">
 <meta property="og:description" content="Follow one sentence through a real language model, from words to numbers and back, until the whole machine makes sense.">
 <meta property="og:url" content="https://www.avisharma.fyi/one-word">
 <meta property="og:image" content="https://www.avisharma.fyi/one-word/preview.png">
