@@ -1,0 +1,201 @@
+<title>One word, all the way down</title>
+<meta name="claude:search" content="A scroll-driven visual journey through a language model. Follow one word from a sentence down through tokens, a map of meaning, attention and the raw numbers, then pull back out through layers, odds and the loop to see the whole machine. Bold full-screen color fields and continuous zoom, like Powers of Ten. An AI explainer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--l:max(4.5vw,18px,env(safe-area-inset-left,0px));--r:max(4.5vw,18px,env(safe-area-inset-right,0px));--f:"Familjen Grotesk",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:#fff;color:#12100b;font:500 17px/1.42 var(--f);overflow-x:clip}
+#track{position:relative}
+#view{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{position:absolute;left:var(--l);top:0;bottom:84px;width:min(35vw,470px);display:flex;flex-direction:column;justify-content:center;gap:16px;opacity:0;visibility:hidden}
+h1,h2{font-weight:700;letter-spacing:-.03em;line-height:.98;text-wrap:balance}
+h1{font-size:clamp(40px,5.4vw,82px)}h2{font-size:clamp(33px,4vw,60px)}
+.cap p{font-size:clamp(16.5px,1.35vw,20px);text-wrap:pretty}.cap .now{font-weight:700}
+.w{color:#fff}
+button{font:700 16px var(--f);color:inherit;background:none;border:0;min-height:44px;cursor:pointer;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:2px 18px}.chips button{border-bottom:3px solid transparent}.chips button[aria-pressed=true]{border-color:currentColor}
+.pill{border:2.5px solid currentColor;border-radius:99px;padding:0 20px;align-self:flex-start}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:ew-resize;color:inherit}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:currentColor;border-radius:4px}
+input[type=range]::-moz-range-track{height:4px;background:currentColor;border-radius:4px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:currentColor;margin-top:-12px}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:currentColor;border:0}
+#out{list-style:none;padding:0;display:grid;gap:7px;font-size:16px;line-height:1.25}#out b{color:#ffcd1c}
+#out li{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+#nav{position:absolute;left:var(--l);right:var(--r);bottom:max(18px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:20px}
+#go{text-align:left;line-height:1.15;background:#12100b;color:#fff;border-radius:99px;padding:0 26px;min-height:52px;font-size:18px}
+.br{font-weight:700;font-size:clamp(25px,2.5vw,38px)!important;line-height:1.18!important;letter-spacing:-.02em}h2 i{font-style:normal;display:inline-grid;place-items:center;width:1.25em;height:1.25em;border:.07em solid;border-radius:50%;font-size:.62em;margin-right:.35em;vertical-align:.12em;letter-spacing:0}
+#trail{display:flex;gap:6px;align-items:center;flex:none}#trail b{width:11px;height:11px;border-radius:3px;border:2px solid currentColor;opacity:.4}#trail b.on{background:currentColor;opacity:1;width:24px}
+section{padding:clamp(36px,7vh,80px) var(--r) clamp(36px,7vh,80px) var(--l);background:#12100b;color:#fff}
+section p{max-width:46em;margin-top:.9em}section h2{font-size:clamp(28px,3vw,42px)}section a{color:inherit;text-underline-offset:3px}
+@media(max-width:820px){.cap{width:auto;right:var(--r);bottom:auto;top:max(14px,env(safe-area-inset-top,0px));justify-content:flex-start;gap:9px}h2{font-size:31px}.cap p{font-size:16px;line-height:1.36}.chips{gap:0 16px}#go{padding:0 20px;font-size:17px}#nav{gap:14px}#trail{gap:4px}#trail b{width:9px;height:9px}#trail b.on{width:18px}#nav{bottom:max(12px,env(safe-area-inset-bottom,0px))}#out{font-size:15px;gap:4px}#out li{-webkit-line-clamp:1}input[type=range]{height:38px}}
+</style>
+<div id="track"><div id="view">
+<canvas id="c" role="img" aria-label="A continuous zoom into a language model and back out"></canvas>
+<div class="cap" data-b="0.0"><h1>How AI works, in one sentence</h1><p>This one. Go ahead and finish it. You’ll know the next word right away, and you’ll know what “it” is without being told.</p><div class="chips" id="guess"></div><p class="now" id="gn">AI gets there too, with nothing but arithmetic. Let’s follow it, step by step.</p></div>
+<div class="cap" data-b="0.1"><h2>A computer can’t read. It can only do math.</h2><p>ChatGPT, Claude and the rest all run on one move: take the text so far, guess the next word, repeat. To make one guess, the text has to go through five steps. We’ll follow your sentence through each one.</p></div>
+<div class="cap" data-b="1.0"><h2><i>1</i>Turn words into numbers</h2><p>The text is cut into pieces called tokens, and each piece gets an ID number. The model receives only the numbers. “strawberry” arrives as 72600, with no letters in it, which is part of why counting its r’s is hard.</p><div class="chips" id="lang"></div><p class="now" id="tn"></p></div>
+<div class="cap" data-b="1.1"><p class="br">We have numbers now. But 37682 is only a label, like a locker number. It says nothing about what a trophy is.</p></div>
+<div class="cap w" data-b="2.0"><h2><i>2</i>Give the numbers meaning</h2><p>So the model looks up 37682 in a big table and swaps it for a list of 1,536 numbers. It learned that list in training, and it’s always the same one for “trophy”.</p></div>
+<div class="cap w" data-b="2.1"><h2>The list is a spot on a map</h2><p>Read the numbers as coordinates and every word has a place. Nobody arranged this. Words used in similar ways ended up near each other, so being close means being alike.</p><div class="chips" id="fly"></div></div>
+<div class="cap w" data-b="2.2"><p class="br">“Trophy” means something now. But “it” sits here with “this” and “that”, in the same spot in every sentence. Nothing says it’s the trophy.</p></div>
+<div class="cap" data-b="3.0"><h2><i>3</i>Let the words share</h2><p>This is attention. Each word looks back at the ones before it and takes in what it needs. The thicker the line, the more it takes.</p><div class="chips" id="head"></div><p class="now" id="an"></p></div>
+<div class="cap" data-b="3.1"><p class="br">So “it” now carries some of “trophy” with it. But how did the model know where to look?</p></div>
+<div class="cap w" data-b="4.0"><h2>Practice, stored as numbers</h2><p>Every glance between words is multiplication by numbers like these. The model has 1.5 billion. Nobody typed them in. It guessed the next word across 18 trillion tokens of text, and each miss nudged the numbers a little.</p></div>
+<div class="cap w" data-b="4.1"><h2>So where are the facts?</h2><p>Not in any one place. Try deleting numbers at random and see what it still knows.</p><div><input id="del" type="range" min="0" max="7" step="1" value="0" aria-label="Share of numbers deleted"><p class="now" id="dn"></p></div><ul id="out"></ul></div>
+<div class="cap" data-b="5.0"><h2><i>4</i>Think it over, 28 times</h2><p>Words share, then each one is worked on by those numbers. That’s one layer. A single round isn’t enough, so the result goes through another, and another, 28 in all.</p></div>
+<div class="cap" data-b="5.1"><h2>Round by round, a guess forms</h2><p>Stop after any layer and you can read its best guess so far. It gets to “size” before “big”, as if the idea came first and the word second.</p><p class="now" id="ln"></p></div>
+<div class="cap" data-b="6.0"><h2><i>5</i>Pick a word</h2><p>The last layer doesn’t hand over a word. It gives a score to every token the model knows, about 150,000 of them. Then one is drawn, and higher scores win more often.</p><div><input id="temp" type="range" min="0.2" max="2" step="0.05" value="1" aria-label="Temperature"><p class="now" id="on"></p></div><button class="pill" id="roll">Draw a word</button></div>
+<div class="cap" data-b="7.0"><h2>That was one word. Now do it all again.</h2><p>The new word joins the sentence and the whole trip starts over, once for every token. That’s why AI answers arrive a little at a time: you’re watching it take laps.</p><p class="now" id="rn"></p></div>
+<div class="cap" data-b="8.0"><h2>That’s the whole machine</h2><p>The same five steps, now in one picture, going round for every word. Each AI buzzword you hear lives somewhere on it. Tap one.</p><div class="chips" id="pins"></div><p class="now" id="pn"></p></div>
+<div id="nav"><button id="go">Go deeper</button><span id="trail" aria-hidden="true"></span></div>
+</div></div>
+<section><h2>What’s real here</h2>
+<p>Everything you saw was recorded from Qwen2.5-1.5B, an open model with 1,543,714,304 numbers, reading this one sentence. It’s small next to the models behind ChatGPT or Claude, but it’s built from the same kinds of parts. It’s also the raw version, before the second round of training that turns a text predictor into an assistant.</p>
+<p><b>Tokens</b> are Qwen’s own. Other models chop text differently, so their counts differ. <b>The map</b> squeezes 1,536 dimensions into two, so nearby words mean more than long distances do. It shows about 2,500 common words, with crude and sensitive ones removed. Word order is also tracked, which this page leaves out. <b>Attention</b> shows three of the 336 heads, chosen because their jobs are easy to see. Most are harder to describe. The “it” head shown is in layer 22, and several others also link “it” to “suitcase”, so no single head settles the question.</p>
+<p><b>Deleting numbers</b> sets a random share of the 1.31 billion numbers inside the layers to zero. Each step deletes more on top of the last. It’s one random run, so another would fail in slightly different ways. <b>Reading a layer</b> means running the model’s final step early. That’s an approximation, and early layers come out as noise.</p>
+<p><b>The draw</b> uses the real scores for the top 60 tokens, with the different blanks added together. <b>The loop</b> starts from “so we”, which was typed in, and the model wrote the rest. Its training size is from the <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 report</a>.</p>
+<p>Made by Avi Sharma with Claude.</p></section>
+<script>
+{
+const D=/*DATA*/null;
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t,num=n=>n.toLocaleString('en-US'),pc=x=>Math.round(x*100)+'%',hs=n=>{const x=Math.sin(n*127.1+31.7)*43758.5453;return x-Math.floor(x)};
+const F='"Familjen Grotesk","PingFang SC","Noto Sans CJK SC","Noto Sans Devanagari",system-ui,sans-serif',INK='#12100b',WH='#ffffff',YEL='#ffcd1c',BLU='#2320d6',RED='#ff5a3c',PNK='#ffa3cb',SKY='#93d5ff';
+const cv=$('c'),g=cv.getContext('2d');let W=0,H=0,V={},small=false,clock=0;
+const font=(s,w=700)=>g.font=w+' '+s+'px '+F,txt=(s,x,y,a='left',b='middle')=>{g.textAlign=a;g.textBaseline=b;g.fillText(s,x,y)},rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+/* flowing text: returns boxes */
+function flow(ws,x,y,w,size,lh,gap){font(size);let cx=0,cy=0;const o=ws.map(t=>{const tw=g.measureText(t).width;if(cx&&cx+tw>w){cx=0;cy+=lh}const b={x:x+cx,y:y+cy,w:tw,h:lh};cx+=tw+gap;return b});o.h=cy+lh;return o}
+const fitflow=(ws,box,max,lhk,gapk)=>{let s=max,o;do{o=flow(ws,0,0,box.w,s,s*lhk,s*gapk);s*=.95}while((o.h>box.h||o.some(b=>b.w>box.w))&&s>8);s/=.95;o=flow(ws,box.x,box.y+(box.h-o.h)/2,box.w,s,s*lhk,s*gapk);o.s=s;return o};
+const SENT="The trophy didn't fit in the suitcase because it was too".split(' ');
+
+/* each stage: colour, drawing, and where the inner stage sits */
+const PLAN=[['Turn words into numbers',YEL,INK],['Give the numbers meaning',BLU,WH],['Let the words share',RED,INK],['Think it over',PNK,INK],['Pick a word',SKY,INK]];let gs='';
+let lang='English',focus=D.words.indexOf('trophy'),IT=D.words.indexOf('it'),gt=0,fx=null,head=0,act=9,del=0,T=1,roll=-1,rollt=9,rolls=[],pin=-1;
+const memo={};const once=(k,f)=>{const q=k+'|'+W+'|'+H;return memo[k]?.q===q?memo[k].v:(memo[k]={q,v:f()}).v};
+const TOP=[.37,.4,.36,.42,.46,.36,.47,.36,.56];let VV=null;const setV=i=>{V=small?{x:20,y:H*TOP[i],w:W-40,h:H*(.875-TOP[i])}:VV};
+const S=[
+{bg:WH,fg:INK,name:'The sentence',lay(){return once('s0',()=>fitflow([...SENT,'big?'],{x:V.x,y:V.y,w:V.w,h:V.h},small?58:112,1.06,.24))},
+plan(){return once('pl',()=>{const h=Math.min(V.h,small?330:560),n=5,gp=small?9:14,bh=(h-gp*(n-1))/n;return PLAN.map((_,i)=>({x:V.x,y:V.y+(V.h-h)/2+i*(bh+gp),w:V.w*(small?1:.82),h:bh}))})},
+draw(b,u,m){if(b===0||m<1){g.globalAlpha=b?1-m:1;const o=this.lay();if(gs){const a=o[8],c=o[gs==='small'?6:1],e=ss(0,.6,gt),hl=(t,k)=>{g.fillStyle='rgba(255,90,60,'+.95*k+')';rr(t.x-o.s*.09,t.y+t.h*.08,t.w+o.s*.18,t.h*.88,8);g.fill()};hl(a,1);hl(c,ss(.45,.75,gt));const x1=a.x+a.w/2,y1=a.y+a.h*.1,x2=c.x+c.w/2,y2=c.y+c.h*.95,bx=Math.max(x1,x2)+(small?46:90),L=Math.hypot(x2-x1,y2-y1)*1.6;g.strokeStyle=RED;g.lineWidth=o.s*.09;g.lineCap='round';g.setLineDash([L*e,L*2]);g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo(bx,mix(y1,y2,.5),x2,y2);g.stroke();g.setLineDash([])}
+font(o.s);g.fillStyle=INK;SENT.forEach((t,i)=>txt(t,o[i].x,o[i].y+o[i].h/2));const q=o[SENT.length];const bl=gs?1:Math.sin(clock*5)>-.35?1:.25;g.globalAlpha*=bl;g.fillStyle=YEL;rr(q.x,q.y+q.h*.08,q.w,q.h*.84,6);g.fill();g.globalAlpha=b?1-m:1;
+if(gs){font(Math.min(o.s,q.w*.95/Math.max(2.4,gs.length*.52)));g.fillStyle=INK;txt(gs,q.x+q.w/2,q.y+q.h/2,'center')}g.globalAlpha=1}
+if(b===1){this.plan().forEach((p,i)=>{const a=ss(.08*i,.5+.1*i,m*.55+u*1.2);g.globalAlpha=a;g.fillStyle=PLAN[i][1];const dx=(1-a)*40;rr(p.x+dx,p.y,p.w,p.h,8);g.fill();g.fillStyle=PLAN[i][2];const s=Math.min(p.h*.42,small?22:40,p.w/14.5);font(s);txt(i+1,p.x+dx+s*.75,p.y+p.h/2);txt(PLAN[i][0],p.x+dx+s*2,p.y+p.h/2)});g.globalAlpha=1}},
+hole(){const p=this.plan()[0];return{x:p.x+p.w/2,y:p.y+p.h/2,hw:p.w/2,hh:p.h/2,c:YEL}}},
+
+{bg:YEL,fg:INK,name:'Tokens',lay(){const t=D.tok[lang];return once('s1'+lang,()=>{let s=small?42:60,o;const p=()=>s*.42;const go=()=>{font(s);let x=0,y=0;const lh=s*2.05;o=t.map(k=>{const n=k[0].trim()||'·',bad=n.includes('\ufffd'),tw=Math.max(bad?s*.5:g.measureText(n).width,s*.44*String(k[1]).length*.56)+p()*1.5;if(x&&x+tw>V.w){x=0;y+=lh}const b={x,y,w:tw,h:lh*.9,n:bad?'':n,id:k[1]};x+=tw+s*.14;return b});o.h=y+lh};do{go();s*=.95}while(o.h>V.h&&s>9);s/=.95;go();o.forEach(b=>{b.x+=V.x;b.y+=V.y+(V.h-o.h)/2});o.s=s;return o})},
+draw(bt,u,m){const o=this.lay(),s=o.s,dm=bt?mix(1,.14,m):1;o.forEach((b,i)=>{const A=i===1?1:dm;g.globalAlpha=A;g.fillStyle=i===1?BLU:INK;rr(b.x,b.y,b.w,b.h,s*.16);g.fill();g.fillStyle='#fff';font(s*.86);if(b.n)txt(b.n,b.x+b.w/2,b.y+b.h*.37,'center');else{g.globalAlpha=.45*A;rr(b.x+b.w/2-s*.16,b.y+b.h*.24,s*.32,s*.42,2);g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.globalAlpha=A}g.fillStyle=i===1?'#fff':YEL;font(Math.max(9,s*.42));txt(b.id,b.x+b.w/2,b.y+b.h*.77,'center')});g.globalAlpha=1},
+hole(){const b=this.lay()[1];return{x:b.x+b.w/2,y:b.y+b.h/2,hw:b.w/2,hh:b.h/2,c:BLU}}},
+
+{bg:BLU,fg:WH,name:'Meaning',cam(b,u){const t=b===0?0:b===1?u:1,e=ss(.05,.85,t),R=Math.min(V.w,V.h*1.1)/2000,k=R*Math.exp(Math.log(small?17:14)*e);let x=D.xy[focus*2],y=D.xy[focus*2+1];if(fx){const m=ss(0,1,fx.t);x=mix(fx.x,x,m);y=mix(fx.y,y,m)}let kk=k;if(b===2){const m=ss(0,.9,u);x=mix(x,D.xy[IT*2],m);y=mix(y,D.xy[IT*2+1],m);kk=k*Math.exp(-1.3*Math.sin(Math.PI*m))}return{x:mix(0,x,Math.min(1,e*1.6)),y:mix(0,y,Math.min(1,e*1.6)),k:kk,e}},
+list(a,sh){const s=small?17:26,X=V.x,y0=V.y+V.h*.06,cx=V.x+V.w*(small?.5:.5);g.globalAlpha=a;const w=small?104:170,h=small?52:86;g.fillStyle=INK;rr(X,V.y+V.h/2-h/2,w,h,8);g.fill();g.fillStyle='#fff';font(s*1.1);txt('trophy',X+w/2,V.y+V.h/2-h*.16,'center');g.fillStyle=YEL;font(s*.85);txt('37682',X+w/2,V.y+V.h/2+h*.24,'center');
+g.strokeStyle='#fff';g.lineWidth=3;g.lineCap='round';const ay=V.y+V.h/2,x1=X+w+12,x2=cx-(small?16:34);g.beginPath();g.moveTo(x1,ay);g.lineTo(x2,ay);g.moveTo(x2-9,ay-9);g.lineTo(x2,ay);g.lineTo(x2-9,ay+9);g.stroke();
+const n=small?11:15,lh=V.h*.86/n;font(Math.min(lh*.72,small?18:30),500);for(let i=0;i<n;i++){const p=ss(i/n*.5,i/n*.5+.3,sh),j=i<n-1?i+Math.floor(clock*(1-p)*20)%60:0;g.globalAlpha=a*mix(.25,i>n-4?(n-i)/4:1,p);g.fillStyle='#fff';const v=D.vec[j%D.vec.length];txt(i===n-1?'… 1,536 in all':(v<0?'−':'  ')+Math.abs(v).toFixed(4),cx+(small?6:10),y0+lh*(i+.5))}
+g.globalAlpha=a;g.lineWidth=3;const bx=cx-(small?6:12);g.beginPath();g.moveTo(bx+12,y0);g.lineTo(bx,y0);g.lineTo(bx,y0+lh*n);g.lineTo(bx+12,y0+lh*n);g.stroke();g.globalAlpha=1},
+draw(b,u,m){if(b===0){this.list(1,u);return}if(b===1&&m<1){this.list(1-ss(0,.5,m),1);if(m<.35)return}g.globalAlpha=b===1?ss(.35,1,m):1;const t=b===1?u:1,mid=b===2?ss(0,.9,u):0,foc=mid>.5?IT:focus,c=this.cam(b,u),X=V.x+V.w/2,Y=V.y+V.h/2,used=[],n=D.words.length,lim=small?46:95;const at=i=>[X+(D.xy[i*2]-c.x)*c.k,Y+(D.xy[i*2+1]-c.y)*c.k];const L=small?0:V.x-W*.03,Tp=small?V.y-10:-20;
+g.fillStyle='rgba(255,255,255,.55)';const d=mix(1.6,3.4,c.e);for(let i=0;i<n;i++){const[x,y]=at(i);if(x<L||x>W+9||y<Tp||y>(small?H*.89:H+9))continue;g.fillRect(x-d/2,y-d/2,d,d)}
+const sz=mix(small?12:15,small?17:27,c.e);let cnt=0;const lab=(i,s,col)=>{const[x,y]=at(i),w=D.words[i].length*s*.52+8;if(x-w/2<L||x>W||y<Tp+8||y>(small?H*.89:H))return;for(const[ox,oy]of col===YEL?[[0,-s*.75],[0,s*.8],[w/2+8,0],[-w/2-8,0],[w/2+4,s],[-w/2-4,s],[w/2+4,-s],[-w/2-4,-s]]:[[0,-s*.75]]){const X1=x+ox,Y1=y+oy;if(X1-w/2<L||used.some(u=>Math.abs(u[0]-X1)<(u[2]+w)/2&&Math.abs(u[1]-Y1)<(u[3]||s)*1.08))continue;used.push([X1,Y1,w]);font(s);g.fillStyle=col;txt(D.words[i],X1,Y1,'center');cnt++;return}};
+const[fxx,fy]=at(foc);font(sz*1.7);g.fillStyle='#fff';if(b===2&&foc===IT||b===1)txt(D.words[foc],fxx,fy-this.rad(t)-4,'center','bottom');used.push([fxx,fy-this.rad(t)-sz*.95,D.words[foc].length*sz*.95,sz*1.4],[fxx,fy,this.rad(t)*2.2,this.rad(t)+sz*.55]);
+const nb=once('nb'+foc,()=>[...Array(n).keys()].filter(i=>i!==foc).sort((a,b)=>Math.hypot(D.xy[a*2]-D.xy[foc*2],D.xy[a*2+1]-D.xy[foc*2+1])-Math.hypot(D.xy[b*2]-D.xy[foc*2],D.xy[b*2+1]-D.xy[foc*2+1])).slice(0,14));
+if(c.e>.3)nb.forEach(i=>lab(i,sz*1.06,YEL));for(let i=0;i<n&&cnt<lim;i++)if(i!==foc)lab(i,sz,'#fff');g.fillStyle=RED;g.beginPath();g.arc(...at(focus),this.rad(t),0,7);g.fill();if(b===2){g.beginPath();g.arc(...at(IT),this.rad(t),0,7);g.fill()}g.globalAlpha=1},
+rad(t){return mix(5,small?9:13,ss(0,.8,t))},hole(){return{x:V.x+V.w/2,y:V.y+V.h/2,r:this.rad(1),c:RED}}},
+
+{bg:RED,fg:INK,name:'Attention',lay(){const n=SENT.length+1,T2=D.tok.English.slice(0,12).map(x=>x[0].trim()),h=Math.min(V.h,small?999:680),rh=h/12,y0=V.y+(V.h-h)/2,s=Math.min(rh*.74,small?24:44);return{T2,rh,s,x:V.x+V.w*(small?.42:.4),y:i=>y0+rh*(i+.5)}},
+draw(bt,u,m){const sh=bt?m:0,o=this.lay(),a=D.att[head].a[act],ax=o.x-o.s*.4;g.lineCap='round';for(let i=0;i<act;i++){if(a[i]<.012)continue;const y1=o.y(act),y2=o.y(i),b=Math.min(V.w*.36,Math.abs(y1-y2)*.55+18);g.strokeStyle='rgba(255,255,255,'+(.35+a[i]*.65)+')';g.lineWidth=1.5+a[i]*(small?20:38);g.beginPath();g.moveTo(ax,y1);g.bezierCurveTo(ax-b,y1,ax-b,y2,ax,y2);g.stroke()}
+o.T2.forEach((t,i)=>{const on=i===act,v=i<=act?a[i]:0;font(o.s*(on?1.1:mix(.82,1.25,Math.min(1,v*1.6))));g.fillStyle=on?INK:'rgba(18,16,11,'+(i>act?.25:mix(.5,1,Math.min(1,v*4)))+')';txt(t,o.x,o.y(i));const tw=g.measureText(t).width;if(i<act&&v>=.03){font(Math.max(14,o.s*.5));g.fillStyle='#fff';g.globalAlpha=1-sh;txt(pc(v),o.x+tw+o.s*.4,o.y(i));g.globalAlpha=1}if(on&&sh&&act===9&&head===0){font(o.s*1.1);const w1=g.measureText(t).width,s2=o.s*.8;font(s2);const w2=g.measureText('+ trophy').width;g.globalAlpha=sh;g.fillStyle=WH;rr(o.x-o.s*.25,o.y(i)-o.rh*.62,w1+w2+o.s*.95,o.rh*1.24,8);g.fill();g.fillStyle=INK;font(o.s*1.1);txt(t,o.x,o.y(i));g.fillStyle=RED;font(s2);txt('+ trophy',o.x+w1+o.s*.35,o.y(i));g.globalAlpha=1}});const q=this.hole();g.fillStyle=INK;g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()},
+hole(){const o=this.lay();return{x:o.x-o.s*.4-Math.min(V.w*.36,(o.y(act)-o.y(act?1:0))*.55+18)*.75,y:(o.y(act)+o.y(1))/2,r:small?4:6,c:INK}}},
+
+{bg:INK,fg:WH,name:'Numbers',draw(){const cw=small?62:92,ch=small?21:31,x0=small?-10:V.x-W*.01,y0=small?V.y:-10,nx=Math.ceil((W-x0)/cw)+1,ny=Math.ceil((H-y0)/ch)+1,f=D.dl[del].f;font(small?13:18,500);const off=(clock*7)%ch;for(let r=0;r<ny;r++)for(let c=0;c<nx;c++){const R=r+Math.floor(clock*7/ch),v=D.w[(R*7+c)%40][(c*5+R)%14],id=(R*31+c*17)%997;if(hs(id)<f||small&&y0+r*ch-off>H*.885)continue;const m=Math.min(1,Math.abs(v)*14);g.fillStyle='rgba(255,255,255,'+(.2+.7*m)+')';txt((v<0?'−':'')+Math.abs(v).toFixed(4),x0+c*cw,y0+r*ch-off)}}},
+
+{bg:PNK,fg:INK,name:'Layers',k(b,t){return b===0?0:mix(1,28,ss(.02,.98,t)*.4+cl((t-.02)/.96)*.6)},lay(){const w=V.w*(small?.5:.46),h=V.h*.9,x=V.x+V.w*(small?.0:.02),y=V.y+V.h*.95,st=(h-w*.3)/27;return{w,x,y,st,d:w*.3}},
+draw(b,t){const o=this.lay(),k=this.k(b,t),ki=Math.round(k),tall=b===0?mix(1,28,ss(.05,.9,t)):28;const slab=(i,al)=>{const y=o.y-(i-1)*o.st,{x,w,d}=o;g.beginPath();g.moveTo(x,y-d/2);g.lineTo(x+w/2,y-d);g.lineTo(x+w,y-d/2);g.lineTo(x+w/2,y);g.closePath();g.fillStyle=al;g.fill();g.strokeStyle='rgba(18,16,11,.55)';g.lineWidth=1;g.stroke()};
+for(let i=1;i<=Math.ceil(tall);i++){g.globalAlpha=i>tall?tall-i+1:1;slab(i,b===0?(i===1?'#ffd9e9':'rgba(255,255,255,.6)'):i===ki?INK:i<k?'#e9317f':'rgba(255,255,255,.55)')}g.globalAlpha=1;
+if(b===0){const n=Math.round(tall),s=small?52:120,yy=cl(o.y-(tall-1)*o.st-o.d/2,V.y+s*.6,V.y+V.h-s*1.1);font(s);g.fillStyle=INK;txt(n,o.x+o.w+V.w*.06,yy);font(s*.3);txt(n===1?'layer':'layers',o.x+o.w+V.w*.06,yy+s*.68)}else{
+const y=o.y-(k-1)*o.st-o.d/2,r=D.lay[ki-1],s=Math.min(small?46:100,V.w*.46/Math.max(3.2,r[0][0].trim().length)*1.75),tx=o.x+o.w+V.w*.05;g.strokeStyle=INK;g.lineWidth=3;g.beginPath();g.moveTo(o.x+o.w,y);g.lineTo(tx-6,y);g.stroke();
+const cy=cl(y,V.y+s,V.y+V.h-s*1.5);font(s);g.fillStyle=INK;g.globalAlpha=mix(.35,1,Math.min(1,r[0][1]*2.4));txt(r[0][0].trim(),tx,cy);font(Math.max(13,s*.26));g.globalAlpha=.75;r.slice(1).forEach((q,j)=>txt(q[0].trim()+'  '+pc(q[1]),tx,cy+s*.72+j*Math.max(17,s*.34)));g.globalAlpha=1}
+const h=this.hole();g.fillStyle=INK;g.beginPath();g.arc(h.x,h.y,h.r,0,7);g.fill()},
+hole(){const o=this.lay();return{x:o.x+o.w*.5,y:o.y-o.d/2,r:small?4:6,c:INK}}},
+
+{bg:SKY,fg:INK,name:'Odds',bars(){const G={},E=[];let tot=0;D.odds.forEach(([w,l])=>{const k=/^\s*_+$/.test(w)?'____':w.includes('\n')&&!w.trim()?'new line':w.trim()||'a space',e=Math.exp((l-D.odds[0][1])/T);G[k]=(G[k]||0)+e;tot+=e});for(const k in G)E.push([k,G[k]/tot]);return E.sort((a,b)=>b[1]-a[1])},
+lay(){const n=small?7:9,h=Math.min(V.h*.96,small?999:640);return{n,rh:h/n,y:V.y+(V.h-h)/2,x:V.x+V.w*(small?.36:.36),w:V.w*(small?.5:.52)}},
+draw(){const o=this.lay(),B=this.bars(),q=this.hole(),m=Math.max(.32,B[0][1]);B.slice(0,o.n).forEach(([w,p],i)=>{const y=o.y+o.rh*(i+.5),bw=o.w*p/m,hit=rollt<3&&rolls[0]===w,s=Math.min(o.rh*.56,small?22:40);g.strokeStyle='rgba(18,16,11,.3)';g.lineWidth=1+p*8;g.beginPath();g.moveTo(q.x+q.hw,q.y);g.bezierCurveTo(q.x+q.hw+V.w*.05,q.y,o.x-V.w*.26,y,o.x-V.w*.19,y);g.stroke();font(s);g.fillStyle=INK;txt(w,o.x-10,y,'right');g.fillStyle=hit?RED:INK;rr(o.x,y-o.rh*.33,Math.max(3,bw),o.rh*.66,3);g.fill();font(s*.62);g.fillStyle=INK;txt(p<.01?'<1%':pc(p),o.x+Math.max(3,bw)+8,y)});
+g.fillStyle=PNK;rr(q.x-q.hw,q.y-q.hh,q.hw*2,q.hh*2,6);g.fill()},
+hole(){const s=V.w*(small?.05:.045);return{x:V.x+s,y:V.y+V.h/2,hw:s,hh:s*2.6,c:PNK}}},
+
+{bg:WH,fg:INK,name:'The loop',n(){return Math.floor((clock*1.25)%(D.go.slice(0,8).length+3))},
+lay(){return once('s7',()=>{const ws=[...SENT,'big,','so','we',...D.go.slice(0,7).map(x=>x.trim())];return fitflow(ws,{x:V.x,y:V.y,w:V.w,h:V.h*(small?.66:.7)},small?38:72,1.12,.24)})},
+draw(){const o=this.lay(),n=Math.min(7,this.n()),q=this.hole();font(o.s);o.forEach((b,i)=>{const j=i-(SENT.length+3);if(j>=n)return;if(j>=0){g.fillStyle=j===n-1?SKY:'rgba(147,213,255,.45)';rr(b.x-o.s*.1,b.y+b.h*.1,b.w+o.s*.2,b.h*.84,5);g.fill()}g.fillStyle=j<0?'rgba(18,16,11,.45)':INK;txt(D.go[j]?.trim()&&j>=0?D.go[j].trim():b.t||[...SENT,'big,','so','we'][i],b.x,b.y+b.h/2)});
+const f=(clock*1.25)%1,pu=1+.05*Math.sin(f*6.28);g.fillStyle=SKY;rr(q.x-q.hw*pu,q.y-q.hh*pu,q.hw*2*pu,q.hh*2*pu,8);g.fill();font(small?15:20);g.fillStyle=INK;txt('the whole trip',q.x,q.y,'center');
+const last=o[Math.min(o.length-1,SENT.length+2+n)],lx=last.x+last.w/2,ly=last.y+last.h;g.strokeStyle=INK;g.lineWidth=3;g.setLineDash([2,9]);g.lineCap='round';g.lineDashOffset=clock*40;g.beginPath();g.moveTo(q.x+q.hw,q.y);g.bezierCurveTo(q.x+q.hw+90,q.y,lx+30,ly+60,lx,ly+4);g.stroke();g.beginPath();g.moveTo(V.x+14,o[o.length-1].y+o[o.length-1].h);g.bezierCurveTo(V.x+14,q.y,V.x+30,q.y,q.x-q.hw,q.y);g.stroke();g.setLineDash([])},
+hole(){return{x:V.x+V.w*.42,y:V.y+V.h*(small?.87:.86),hw:small?66:96,hh:small?21:30,c:SKY}}},
+
+{bg:WH,fg:INK,name:'The whole machine',lay(){const w=V.w*(small?.8:.76),x=V.x+V.w*(small?.095:.09),h=V.h,y=V.y,G=h*.035;return{x,w,G,tok:[x,y,w,h*.13],map:[x,y+h*.13+G,w,h*.11],stk:[x,y+h*.24+2*G,w,h*.4],odd:[x,y+h*.64+3*G,w,h*.12],out:[x,y+h*.76+4*G,w,h*.1]}},
+draw(){const o=this.lay(),all=pin<0,P=all?'':PIN[pin][1],s=small?16:26,ph=(clock*.32)%1;const box=(b,c,id)=>{const on=all||P===id;g.globalAlpha=on?1:.22;g.fillStyle=c;rr(...b,6);g.fill();g.globalAlpha=1;return on};const lab=(t,x,y,c,a)=>{font(s);g.fillStyle=c;txt(t,x,y,a)};
+const mid=o.x+o.w/2,step=(n,y,id)=>{const R=small?11:17,on=all||P===id;g.globalAlpha=on?1:.3;g.strokeStyle=INK;g.lineWidth=2;const X=o.x-R-(small?5:12);g.beginPath();g.arc(X,y,R,0,7);g.stroke();font(R*1.15);g.fillStyle=INK;txt(n,X,y+1,'center');g.globalAlpha=1};step(1,o.tok[1]+o.tok[3]/2,'tok');step(2,o.map[1]+o.map[3]/2,'map');step(3,o.stk[1]+o.stk[3]*.385,'att');step(4,o.stk[1]+o.stk[3]*.12,'stk');step(5,o.odd[1]+o.odd[3]/2,'odd');
+/* loop line */
+const L=all||P==='loop';g.strokeStyle=INK;g.globalAlpha=L?1:.25;g.lineWidth=L?6:3;g.lineCap='round';const rx=o.x+o.w+V.w*(small?.09:.1),yb=o.out[1]+o.out[3]/2,yt=o.tok[1]+o.tok[3]/2;g.beginPath();g.moveTo(o.x+o.w,yb);g.lineTo(rx-14,yb);g.quadraticCurveTo(rx,yb,rx,yb-14);g.lineTo(rx,yt+14);g.quadraticCurveTo(rx,yt,rx-14,yt);g.lineTo(o.x+o.w+12,yt);g.moveTo(o.x+o.w+22,yt-9);g.lineTo(o.x+o.w+12,yt);g.lineTo(o.x+o.w+22,yt+9);g.stroke();g.globalAlpha=1;
+/* tokens */
+{const b=o.tok,n=small?6:8,g2=5,tw=(b[2]-g2*(n-1))/n,on=all||P==='tok',ws=small?['it','was','too','big',',','so']:['because','it','was','too','big',',','so','we'];ws.forEach((w,i)=>{g.globalAlpha=on?1:.22;g.fillStyle=YEL;rr(b[0]+i*(tw+g2),b[1],tw,b[3],6);g.fill();g.globalAlpha=on?1:.5;font(Math.min(s,tw*.27));g.fillStyle=INK;txt(w,b[0]+i*(tw+g2)+tw/2,b[1]+b[3]/2,'center')});g.globalAlpha=1}
+{const on=box(o.map,BLU,'map');const b=o.map;for(let i=0;i<70;i++){g.fillStyle=on?'rgba(255,255,255,.7)':'rgba(35,32,214,.4)';g.fillRect(b[0]+b[2]*(.42+.55*hs(i)),b[1]+b[3]*(.12+.76*hs(i+99)),3,3)}lab('Meaning',b[0]+14,b[1]+b[3]/2,on?'#fff':BLU)}
+{const b=o.stk,ins=P==='num'||P==='att',on=all||P==='stk';for(let i=6;i>=0;i--){g.globalAlpha=on?1:ins?.5:.22;g.fillStyle=i?'#e9317f':PNK;const d=i*b[3]*.018;rr(b[0]+d*1.5,b[1]+d,b[2]-d*3,b[3]*.89,6);if(i===0||on)g.fill();if(i){g.strokeStyle=PNK;g.lineWidth=2;g.stroke()}}g.globalAlpha=1;lab('28 layers',b[0]+14,b[1]+b[3]*.13,INK);
+const a=[b[0]+b[2]*.04,b[1]+b[3]*.25,b[2]*.92,b[3]*.27],n=[b[0]+b[2]*.04,b[1]+b[3]*.56,b[2]*.92,b[3]*.27];const aon=P==='att',non=P==='num';g.globalAlpha=aon||on?1:.3;g.fillStyle=RED;rr(...a,5);g.fill();g.globalAlpha=non||on?1:.3;g.fillStyle=INK;rr(...n,5);g.fill();g.globalAlpha=1;lab('Attention',a[0]+12,a[1]+a[3]/2,INK);lab('Numbers',n[0]+12,n[1]+n[3]/2,'#fff');if(!small){font(15,500);g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<4;i++)txt(D.w[i][3].toFixed(4),n[0]+n[2]*(.42+.145*i),n[1]+n[3]/2)}}
+{const on=box(o.odd,SKY,'odd'),b=o.odd;lab('Odds',b[0]+14,b[1]+b[3]/2,INK);[.37,.33,.08,.06,.03].forEach((p,i)=>{g.globalAlpha=on?1:.4;g.fillStyle=INK;const h=b[3]*.8*p/.37;g.fillRect(b[0]+b[2]*(.5+.09*i),b[1]+b[3]*.9-h,b[2]*.06,h)});g.globalAlpha=1}
+{const b=o.out,q=D.go[Math.floor(clock*.32)%7].trim();g.strokeStyle=INK;g.lineWidth=3;rr(...b,6);g.stroke();lab('Next word',b[0]+14,b[1]+b[3]/2,INK);font(s*1.15);txt(q,b[0]+b[2]-14,b[1]+b[3]/2,'right')}
+/* a pulse running through */
+const path=[[mid,o.tok[1]+o.tok[3]],[mid,o.out[1]]],y=mix(path[0][1],path[1][1],Math.min(1,ph*1.35));if(ph<.74){g.fillStyle=INK;g.beginPath();g.arc(mid,y,small?6:9,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(mid,y,small?3:4.5,0,7);g.fill()}},
+hole(){const o=this.lay();return{x:o.x+o.w*.5,y:o.out[1]+o.out[3]/2,hw:o.w*.5,hh:o.out[3]/2,c:WH}}}
+];
+const PIN=[['Price','tok','You pay per token, in and out. The sentence you followed would cost 3.5 times as much in Hindi here.'],['Context window','tok','The most tokens this row can hold at once. Whatever doesn’t fit isn’t seen.'],['RAG and memory','tok','Extra text pasted into the row beside yours. The model itself hasn’t changed.'],['Hallucination','odd','A wrong word comes out of the same draw as a right one. Nothing here checks which is which.'],['Temperature','odd','How far the odds are flattened before the draw. You just moved it.'],['Fine-tuning','num','More practice on chosen examples, nudging numbers like the ones you deleted.'],['Chat assistant','num','The same model after a second round of training, on good conversations.'],['Reasoning','loop','More laps before you get an answer. It writes to itself, and each word feeds the next lap.'],['Agents','loop','The same loop, but some of what it writes gets run as a command and the result is pasted back in.'],['Parameters','num','The count of these numbers. This model has 1.5 billion.']];
+
+/* timeline */
+const BT=[[.55,.75],[.7,.5],[.8,1.3,.9],[.7,.5],[.6,.6],[1.1,2.4],[.8],[.8],[.6]],GP=.42,TR=1.15,LAST=S.length-1,st=[],BP=[];let tot=0;BT.forEach((bs,i)=>{const a=tot;bs.forEach((d,b)=>{BP.push({i,b,a:tot,z:tot+d});tot+=d+(b<bs.length-1?GP:0)});st.push([a,tot]);tot+=i<LAST?TR:0});
+const ASK=['How does AI do that?','Start with step 1','So what is 37682?','So give it meaning','What’s the list for?','What about “it”?','Let it look around','What did that change?','Show me','Where are the facts?','Put it together','Watch a guess form','So it picks a word?','And the next word?','Zoom all the way out','Start again'];
+const unit=()=>H*.55,down=i=>i<4;/* the first four go inward */
+const inBeat=(i,p)=>{const L=BP.filter(x=>x.i===i);for(let k=0;k<L.length;k++){if(p<=L[k].z||k===L.length-1)return{b:k,u:cl((p-L[k].a)/(L[k].z-L[k].a)),m:1};if(p<L[k+1].a)return{b:k+1,u:0,m:(p-L[k].z)/GP}}};
+let pos=0;
+function resize(){const r=$('view').getBoundingClientRect(),q=Math.min(2,devicePixelRatio||1),keep=pos;W=r.width;H=r.height;cv.width=Math.round(W*q);cv.height=Math.round(H*q);g.setTransform(q,0,0,q,0,0);cv._q=q;small=W<=820;VV={x:W*.46,y:H*.09,w:W*.495,h:H*.8};setV(0);$('track').style.height=(tot*unit()+H)+'px'}
+const readPos=()=>cl((scrollY-$('track').offsetTop)/unit(),0,tot);
+function base(){g.setTransform(cv._q,0,0,cv._q,0,0)}
+function cover(a){const m=1.04;return a.r?Math.hypot(W,H)/2/a.r*m:Math.max(W/2/a.hw,H/2/a.hh)*m}
+function zoomPair(o,i,z,to,ti){setV(o);const A=S[o],a=A.hole(...to),K=cover(a),s=Math.pow(K,z),w=(1-1/s)/(1-1/K),cx=mix(W/2,a.x,w),cy=mix(H/2,a.y,w),q=cv._q;
+g.fillStyle=A.bg;g.fillRect(0,0,W,H);g.setTransform(q*s,0,0,q*s,q*(W/2-cx*s),q*(H/2-cy*s));if(z<.8){g.save();A.draw(...to);g.restore()}
+g.globalAlpha=o===0?1:ss(0,.14,z);g.fillStyle=a.c;g.beginPath();a.r?g.arc(a.x,a.y,a.r,0,7):g.roundRect(a.x-a.hw,a.y-a.hh,a.hw*2,a.hh*2,Math.min(6,a.hh*.3)*(1-z));g.fill();g.globalAlpha=1;
+const e=s/K,sx=(a.x-cx)*s+W/2,sy=(a.y-cy)*s+H/2,al=ss(.42,.86,z);if(al>0){g.setTransform(q*e,0,0,q*e,q*(sx-W/2*e),q*(sy-H/2*e));g.save();g.globalAlpha=1;setV(i);S[i].draw(...ti);g.restore();if(al<1){base();g.globalAlpha=1-al;g.fillStyle=S[i].bg;g.fillRect(sx-W/2*e-2,sy-H/2*e-2,W*e+4,H*e+4);g.globalAlpha=1}}
+base()}
+const caps=[...document.querySelectorAll('.cap')],END=i=>[BT[i].length-1,1,1],BEG=[0,0,1];$('trail').innerHTML=S.map(()=>'<b></b>').join('');const dots=[...$('trail').children];let cur=-1,lastOp=[];
+function setCap(i,o){if(lastOp[i]===o)return;lastOp[i]=o;caps[i].style.opacity=o;caps[i].style.visibility=o>0?'visible':'hidden';caps[i].style.pointerEvents=o>.6?'auto':'none'}
+let lt5=0;
+function frame(){pos=readPos();let i=0;while(i<LAST&&pos>st[i][1]+TR)i++;const inside=pos<=st[i][1];base();g.clearRect(0,0,W,H);let show=i,cb,f=0;const op=caps.map(()=>0);const idx=(i,b)=>BP.findIndex(x=>x.i===i&&x.b===b);
+if(inside){const q=inBeat(i,pos);f=q;setV(i);g.fillStyle=S[i].bg;g.fillRect(0,0,W,H);g.save();S[i].draw(q.b,q.u,q.m);g.restore();cb=idx(i,q.b);if(q.m<1){op[cb]=ss(.55,1,q.m);op[cb-1]=1-ss(0,.45,q.m);if(q.m<.5)cb--}else op[cb]=1}
+else{const x=cl((pos-st[i][1])/TR),e=x*x*(3-2*x);down(i)?zoomPair(i,i+1,e,END(i),BEG):zoomPair(i+1,i,1-e,BEG,END(i));const a=idx(i,BT[i].length-1);op[a]=1-ss(0,.26,x);op[a+1]=ss(.74,1,x);show=x>.5?i+1:i;cb=x>.5?a+1:a}
+op.forEach((o,j)=>setCap(j,+o.toFixed(2)));
+if(cur!==cb){cur=cb;const fg=S[show].fg;$('trail').style.color=fg;dots.forEach((d,j)=>d.className=j===show?'on':'');$('go').style.background=fg;$('go').style.color=S[show].bg;$('go').textContent=ASK[cb]}
+$('trail').style.opacity=inside?1:0;
+if(show===5){const k=Math.max(1,Math.round(S[5].k(1,f&&f.b===1?f.u:f?0:i===5?1:0))),r=D.lay[k-1][0],w=r[0].trim(),m='Layer '+k+': '+(/^_+$/.test(w)?'a blank to fill in':'“'+w+'”')+(w==='负荷'?', Chinese for “load”':'')+', '+pc(r[1]);if($('ln').textContent!==m)$('ln').textContent=m}
+if(show===7){const n=Math.min(7,S[7].n()),m='Laps so far: '+n;if($('rn').textContent!==m)$('rn').textContent=m}}
+/* controls */
+const chips=(el,ls,on,get)=>{$(el).innerHTML=ls.map((l,i)=>'<button data-i="'+i+'">'+l+'</button>').join('');const p=()=>[...$(el).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===get()));$(el).onclick=e=>{const i=e.target.dataset?.i;if(i!==undefined){on(+i);p()}};p()};
+chips('guess',['big','small'],i=>{gs=['big','small'][i];gt=0;$('gn').textContent=i?'Then “it” is the suitcase. One word flips who “it” is. AI has to work that out too, with nothing but arithmetic.':'So “it” is the trophy. You worked that out without noticing. AI has to do it with nothing but arithmetic.'},()=>['big','small'].indexOf(gs));
+const LN=['English','Spanish','Hindi','strawberry'];const tn=()=>{const n=D.tok[lang].length;$('tn').textContent=lang==='English'?n+' tokens for this sentence.':lang==='strawberry'?'“strawberry” is one token: 72600.':n+' tokens for the same sentence'+(lang==='Hindi'?', 3.5 times the English. Most APIs charge by the token.':'.')};
+chips('lang',['English','Spanish','Hindi','“strawberry”'],i=>{lang=LN[i];tn()},()=>LN.indexOf(lang));tn();
+const FL=['trophy','coffee','king','doctor','money'].filter(w=>D.words.includes(w));chips('fly',FL,i=>{fx={x:D.xy[focus*2],y:D.xy[focus*2+1],t:0};focus=D.words.indexOf(FL[i])},()=>FL.indexOf(D.words[focus]));
+const an=()=>{const a=D.att[head].a[act];$('an').textContent=head===0?(act===9?'Half of what “it” takes in comes from “trophy”. Only '+pc(a[7])+' comes from “suitcase”.':'“too” takes 52% from “trophy” and 3% from “suitcase”.'):head===1?'The model has 336 of these, each looking for something different. This one just checks the word before.':'This one stares at the first word, whatever you give it. Researchers often read that as sitting out.'};
+const HD=[[0,9],[0,11],[1,11],[3,11]];let hi=0;chips('head',['“it”','“too”','Another head','A lazy one'],i=>{hi=i;[head,act]=HD[i];an()},()=>hi);an();
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));const dn=()=>{const d=D.dl[del];$('dn').textContent=del?num(Math.round(d.f*D.n/1e6*10)/10)+' million deleted ('+(d.f*100)+'%)':'None deleted yet';$('del').setAttribute('aria-valuetext',$('dn').textContent);$('out').innerHTML=[1,2,3].map(i=>'<li>'+esc(D.P[i])+' <b>'+esc(d.out[i].split('\n')[0]||'(silence)')+'</b></li>').join('')};$('del').oninput=e=>{del=+e.target.value;dn()};dn();
+const on=()=>{const b=S[6].bars()[0];$('on').textContent='Temperature '+T.toFixed(2)+(T<.6?': it plays safe.':T>1.4?': long shots get a chance.':'. The blank is there probably because it has read so many quizzes.')};$('temp').oninput=e=>{T=+e.target.value;on()};on();
+$('roll').onclick=()=>{let r=Math.random();const B=S[6].bars();let k=0;while(k<B.length-1&&(r-=B[k][1])>0)k++;rolls.unshift(B[k][0]);rolls=rolls.slice(0,6);rollt=0;$('roll').textContent='It drew “'+B[k][0]+'”. Draw again'};
+chips('pins',PIN.map(p=>p[0]),i=>{pin=i;$('pn').textContent=PIN[i][2]},()=>pin);$('pn').textContent='Price, context, hallucination, agents: they’re all somewhere in this picture.';
+/* travel */
+let trip=0;const HALF=new Set(['0.0','1.0','1.1','3.0','3.1','4.0','4.1','6.0','7.0']),stopAt=j=>{const p=BP[j];return j===0?0:j===BP.length-1?tot:p.a+(p.z-p.a)*(HALF.has(p.i+'.'+p.b)?.5:.98)};
+const MS={'0.1':1700,'2.0':3400,'2.1':5000,'2.2':3400,'5.0':4600,'5.1':9000};
+function go(j){const p=BP[j],same=j&&BP[j-1].i===p.i,k=p.i+'.'+p.b,from=scrollY,to=$('track').offsetTop+stopAt(j)*unit(),fwd=to>from,ms=still?0:!fwd?1200:MS[k]||(same?900:2500),lin=fwd&&MS[k]?.75:0,t0=performance.now(),me=++trip;if(!ms){scrollTo(0,to);return}const f=n=>{if(me!==trip)return;const x=cl((n-t0)/ms),e=mix(x*x*(3-2*x),x,lin);scrollTo(0,mix(from,to,e));if(x<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+['wheel','touchstart'].forEach(e=>addEventListener(e,()=>trip++,{passive:true}));
+$('go').onclick=()=>{const i=BP.findIndex((_,j)=>stopAt(j)>pos+.02);if(i<0){trip++;scrollTo({top:0,behavior:still?'auto':'smooth'})}else go(i)};
+addEventListener('keydown',e=>{if(e.target.matches?.('input')||e.key===' '&&e.target.matches?.('button,summary'))return;if(['ArrowRight','ArrowDown',' '].includes(e.key)&&pos<tot-.01){e.preventDefault();$('go').click()}else if(['ArrowLeft','ArrowUp'].includes(e.key)&&pos<=tot){let i=BP.length-1;while(i>0&&stopAt(i)>=pos-.02)i--;if(pos>.01&&scrollY<=$('track').offsetTop+tot*unit()+2){e.preventDefault();go(i)}}});
+const ro=new ResizeObserver(resize);ro.observe($('view'));resize();document.fonts?.ready.then(()=>{for(const k in memo)delete memo[k]}).catch(()=>{});
+let last=0;(function tick(n){const dt=cl((n-last)/1000,0,.05);last=n||0;if(!still)clock+=dt;rollt+=dt;gt+=dt;if(fx&&(fx.t+=dt*1.1)>=1)fx=null;if(scrollY<$('track').offsetTop+tot*unit()+H)frame();requestAnimationFrame(tick)})(0);
+window.__z={BP,ASK,st,tot,unit,stopAt,TR,to:p=>{trip++;scrollTo(0,$('track').offsetTop+p*unit())}};
+}
+</script>
