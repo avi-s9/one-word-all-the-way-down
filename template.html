@@ -1,4 +1,4 @@
-<title>One word, all the way down</title>
+<title>How AI works, in one sentence</title>
 <meta name="claude:search" content="A scroll-driven visual journey through a language model. Follow one word from a sentence down through tokens, a map of meaning, attention and the raw numbers, then pull back out through layers, odds and the loop to see the whole machine. Bold full-screen color fields and continuous zoom, like Powers of Ten. An AI explainer.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -28,10 +28,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 #nav{position:absolute;left:var(--l);right:var(--r);bottom:max(18px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:20px}
 #go{text-align:left;line-height:1.15;background:#12100b;color:#fff;border-radius:99px;padding:0 26px;min-height:52px;font-size:18px}
 .br{font-weight:700;font-size:clamp(25px,2.5vw,38px)!important;line-height:1.18!important;letter-spacing:-.02em}h2 i{font-style:normal;display:inline-grid;place-items:center;width:1.25em;height:1.25em;border:.07em solid;border-radius:50%;font-size:.62em;margin-right:.35em;vertical-align:.12em;letter-spacing:0}
+#home{margin-left:auto;font-weight:700;color:inherit;text-decoration:none;min-height:44px;display:flex;align-items:center}#home:hover{text-decoration:underline;text-underline-offset:4px}#home:focus-visible{outline:3px solid currentColor;outline-offset:3px}
 #trail{display:flex;gap:6px;align-items:center;flex:none}#trail b{width:11px;height:11px;border-radius:3px;border:2px solid currentColor;opacity:.4}#trail b.on{background:currentColor;opacity:1;width:24px}
 section{padding:clamp(36px,7vh,80px) var(--r) clamp(36px,7vh,80px) var(--l);background:#12100b;color:#fff}
 section p{max-width:46em;margin-top:.9em}section h2{font-size:clamp(28px,3vw,42px)}section a{color:inherit;text-underline-offset:3px}
-@media(max-width:820px){.cap{width:auto;right:var(--r);bottom:auto;top:max(14px,env(safe-area-inset-top,0px));justify-content:flex-start;gap:9px}h2{font-size:31px}.cap p{font-size:16px;line-height:1.36}.chips{gap:0 16px}#go{padding:0 20px;font-size:17px}#nav{gap:14px}#trail{gap:4px}#trail b{width:9px;height:9px}#trail b.on{width:18px}#nav{bottom:max(12px,env(safe-area-inset-bottom,0px))}#out{font-size:15px;gap:4px}#out li{-webkit-line-clamp:1}input[type=range]{height:38px}}
+@media(max-width:820px){.cap{width:auto;right:var(--r);bottom:auto;top:max(14px,env(safe-area-inset-top,0px));justify-content:flex-start;gap:9px}h2{font-size:31px}.cap p{font-size:16px;line-height:1.36}.chips{gap:0 16px}#go{padding:0 20px;font-size:17px}#nav{gap:14px}#home{display:none}#nav.end #trail{display:none}#nav.end #home{display:flex}#trail{gap:4px}#trail b{width:9px;height:9px}#trail b.on{width:18px}#nav{bottom:max(12px,env(safe-area-inset-bottom,0px))}#out{font-size:15px;gap:4px}#out li{-webkit-line-clamp:1}input[type=range]{height:38px}}
 </style>
 <div id="track"><div id="view">
 <canvas id="c" role="img" aria-label="A continuous zoom into a language model and back out"></canvas>
@@ -51,14 +52,14 @@ section p{max-width:46em;margin-top:.9em}section h2{font-size:clamp(28px,3vw,42p
 <div class="cap" data-b="6.0"><h2><i>5</i>Pick a word</h2><p>The last layer doesn’t hand over a word. It gives a score to every token the model knows, about 150,000 of them. Then one is drawn, and higher scores win more often.</p><div><input id="temp" type="range" min="0.2" max="2" step="0.05" value="1" aria-label="Temperature"><p class="now" id="on"></p></div><button class="pill" id="roll">Draw a word</button></div>
 <div class="cap" data-b="7.0"><h2>That was one word. Now do it all again.</h2><p>The new word joins the sentence and the whole trip starts over, once for every token. That’s why AI answers arrive a little at a time: you’re watching it take laps.</p><p class="now" id="rn"></p></div>
 <div class="cap" data-b="8.0"><h2>That’s the whole machine</h2><p>The same five steps, now in one picture, going round for every word. Each AI buzzword you hear lives somewhere on it. Tap one.</p><div class="chips" id="pins"></div><p class="now" id="pn"></p></div>
-<div id="nav"><button id="go">Go deeper</button><span id="trail" aria-hidden="true"></span></div>
+<div id="nav"><button id="go">Go deeper</button><span id="trail" aria-hidden="true"></span><a id="home" href="https://www.avisharma.fyi/">avi sharma</a></div>
 </div></div>
 <section><h2>What’s real here</h2>
 <p>Everything you saw was recorded from Qwen2.5-1.5B, an open model with 1,543,714,304 numbers, reading this one sentence. It’s small next to the models behind ChatGPT or Claude, but it’s built from the same kinds of parts. It’s also the raw version, before the second round of training that turns a text predictor into an assistant.</p>
 <p><b>Tokens</b> are Qwen’s own. Other models chop text differently, so their counts differ. <b>The map</b> squeezes 1,536 dimensions into two, so nearby words mean more than long distances do. It shows about 2,500 common words, with crude and sensitive ones removed. Word order is also tracked, which this page leaves out. <b>Attention</b> shows three of the 336 heads, chosen because their jobs are easy to see. Most are harder to describe. The “it” head shown is in layer 22, and several others also link “it” to “suitcase”, so no single head settles the question.</p>
 <p><b>Deleting numbers</b> sets a random share of the 1.31 billion numbers inside the layers to zero. Each step deletes more on top of the last. It’s one random run, so another would fail in slightly different ways. <b>Reading a layer</b> means running the model’s final step early. That’s an approximation, and early layers come out as noise.</p>
 <p><b>The draw</b> uses the real scores for the top 60 tokens, with the different blanks added together. <b>The loop</b> starts from “so we”, which was typed in, and the model wrote the rest. Its training size is from the <a href="https://arxiv.org/abs/2412.15115">Qwen2.5 report</a>.</p>
-<p>Made by Avi Sharma with Claude.</p></section>
+<p>Made by <a href="https://www.avisharma.fyi/">Avi Sharma</a> with Claude. <a href="https://github.com/avi-s9/one-word-all-the-way-down">See the code</a>.</p></section>
 <script>
 {
 const D=/*DATA*/null;
@@ -171,8 +172,8 @@ function frame(){pos=readPos();let i=0;while(i<LAST&&pos>st[i][1]+TR)i++;const i
 if(inside){const q=inBeat(i,pos);f=q;setV(i);g.fillStyle=S[i].bg;g.fillRect(0,0,W,H);g.save();S[i].draw(q.b,q.u,q.m);g.restore();cb=idx(i,q.b);if(q.m<1){op[cb]=ss(.55,1,q.m);op[cb-1]=1-ss(0,.45,q.m);if(q.m<.5)cb--}else op[cb]=1}
 else{const x=cl((pos-st[i][1])/TR),e=x*x*(3-2*x);down(i)?zoomPair(i,i+1,e,END(i),BEG):zoomPair(i+1,i,1-e,BEG,END(i));const a=idx(i,BT[i].length-1);op[a]=1-ss(0,.26,x);op[a+1]=ss(.74,1,x);show=x>.5?i+1:i;cb=x>.5?a+1:a}
 op.forEach((o,j)=>setCap(j,+o.toFixed(2)));
-if(cur!==cb){cur=cb;const fg=S[show].fg;$('trail').style.color=fg;dots.forEach((d,j)=>d.className=j===show?'on':'');$('go').style.background=fg;$('go').style.color=S[show].bg;$('go').textContent=ASK[cb]}
-$('trail').style.opacity=inside?1:0;
+if(cur!==cb){cur=cb;const fg=S[show].fg;$('trail').style.color=$('home').style.color=fg;$('nav').className=cb===BP.length-1?'end':'';dots.forEach((d,j)=>d.className=j===show?'on':'');$('go').style.background=fg;$('go').style.color=S[show].bg;$('go').textContent=ASK[cb]}
+$('trail').style.opacity=$('home').style.opacity=inside?1:0;$('home').style.visibility=inside?'visible':'hidden';
 if(show===5){const k=Math.max(1,Math.round(S[5].k(1,f&&f.b===1?f.u:f?0:i===5?1:0))),r=D.lay[k-1][0],w=r[0].trim(),m='Layer '+k+': '+(/^_+$/.test(w)?'a blank to fill in':'“'+w+'”')+(w==='负荷'?', Chinese for “load”':'')+', '+pc(r[1]);if($('ln').textContent!==m)$('ln').textContent=m}
 if(show===7){const n=Math.min(7,S[7].n()),m='Laps so far: '+n;if($('rn').textContent!==m)$('rn').textContent=m}}
 /* controls */

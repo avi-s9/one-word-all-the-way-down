@@ -1,4 +1,6 @@
-# One word, all the way down
+# How AI works, in one sentence
+
+Live at [avisharma.fyi/one-word](https://www.avisharma.fyi/one-word).
 
 An interactive page that follows one sentence through a real language model: words become numbers, numbers gain meaning, words share context, a guess forms, and a word gets picked. Then it zooms back out to show the whole machine.
 
